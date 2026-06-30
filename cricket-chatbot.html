@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrickFit — Find Your Perfect Cricket Bat & Gear</title>
+<style>
+  :root{
+    --bg-1:#0b1f17;
+    --bg-2:#0e2a1d;
+    --panel:#0f2a1c;
+    --panel-2:#123322;
+    --accent:#c8ff4d;
+    --accent-dark:#9bd927;
+    --leather-red:#b5302a;
+    --text:#eef6ea;
+    --text-dim:#a9c2ab;
+    --bubble-bot:#16361f;
+    --bubble-user:#c8ff4d;
+    --bubble-user-text:#0b1f17;
+    --radius:18px;
+    --shadow:0 12px 30px rgba(0,0,0,.35);
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 0%, #173a23 0%, transparent 55%),
+      radial-gradient(circle at 90% 10%, #1d4a2a 0%, transparent 45%),
+      linear-gradient(160deg, var(--bg-1), var(--bg-2) 60%, #081710);
+    color:var(--text);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+
+  /* Decorative stitched seam background */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0 2px, transparent 2px 38px);
+    pointer-events:none;
+  }
+
+  .app{
+    width:100%;
+    max-width:480px;
+    height:min(820px, 94vh);
+    background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    border-radius:28px;
+    box-shadow:var(--shadow), inset 0 0 0 1px rgba(255,255,255,.05);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    position:relative;
+  }
+
+  /* Header */
+  .header{
+    padding:18px 20px 14px;
+    background:linear-gradient(135deg, #14391f, #0e2a1c);
+    border-bottom:1px solid rgba(255,255,255,.06);
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .logo{
+    width:46px;height:46px;border-radius:14px;
+    background:linear-gradient(145deg, var(--accent), var(--accent-dark));
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;flex:none;
+    box-shadow:0 6px 14px rgba(200,255,77,.25);
+  }
+  .header-text h1{
+    margin:0;font-size:17px;letter-spacing:.3px;
+  }
+  .header-text p{
+    margin:2px 0 0;font-size:12px;color:var(--text-dim);
+  }
+  .status-dot{
+    width:8px;height:8px;border-radius:50%;background:#4ade80;
+    box-shadow:0 0 0 3px rgba(74,222,128,.18);
+    display:inline-block;margin-right:6px;
+  }
+  .restart-btn{
+    margin-left:auto;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.1);
+    color:var(--text-dim);
+    border-radius:10px;
+    padding:8px 10px;
+    font-size:11px;
+    cursor:pointer;
+    transition:.15s;
+  }
+  .restart-btn:hover{background:rgba(255,255,255,.12); color:var(--text);}
+
+  /* Progress bar */
+  .progress-wrap{
+    height:4px;background:rgba(255,255,255,.06);
+    position:relative;
+  }
+  .progress-bar{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg, var(--accent-dark), var(--accent));
+    transition:width .45s ease;
+  }
+
+  /* Chat area */
+  .chat{
+    flex:1;
+    overflow-y:auto;
+    padding:18px 16px 8px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    scroll-behavior:smooth;
+  }
+  .chat::-webkit-scrollbar{width:6px;}
+  .chat::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12); border-radius:6px;}
+
+  .row{display:flex; gap:8px; max-width:100%;}
+  .row.user{justify-content:flex-end;}
+  .row.bot{justify-content:flex-start;}
+
+  .avatar{
+    width:28px;height:28px;border-radius:50%;flex:none;
+    background:linear-gradient(145deg, var(--accent), var(--accent-dark));
+    display:flex;align-items:center;justify-content:center;font-size:14px;
+    margin-top:2px;
+  }
+
+  .bubble{
+    max-width:78%;
+    padding:11px 14px;
+    border-radius:var(--radius);
+    font-size:14.5px;
+    line-height:1.45;
+    white-space:pre-wrap;
+    animation:pop .25s ease;
+  }
+  @keyframes pop{ from{opacity:0; transform:translateY(6px) scale(.98);} to{opacity:1; transform:none;} }
+
+  .bubble.bot{
+    background:var(--bubble-bot);
+    border:1px solid rgba(255,255,255,.06);
+    border-top-left-radius:6px;
+    color:var(--text);
+  }
+  .bubble.user{
+    background:var(--bubble-user);
+    color:var(--bubble-user-text);
+    border-top-right-radius:6px;
+    font-weight:600;
+  }
+
+  .typing{
+    display:inline-flex;
+    gap:4px;
+    padding:13px 14px;
+    background:var(--bubble-bot);
+    border-radius:var(--radius);
+    border-top-left-radius:6px;
+    border:1px solid rgba(255,255,255,.06);
+  }
+  .typing span{
+    width:6px;height:6px;border-radius:50%;background:var(--text-dim);
+    animation:blink 1.2s infinite ease-in-out;
+  }
+  .typing span:nth-child(2){animation-delay:.2s;}
+  .typing span:nth-child(3){animation-delay:.4s;}
+  @keyframes blink{ 0%,80%,100%{opacity:.25; transform:translateY(0);} 40%{opacity:1; transform:translateY(-2px);} }
+
+  /* Options */
+  .options{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    padding-left:36px;
+    margin-top:-2px;
+  }
+  .opt-btn{
+    background:var(--panel-2);
+    border:1px solid rgba(255,255,255,.12);
+    color:var(--text);
+    padding:9px 14px;
+    border-radius:14px;
+    font-size:13.5px;
+    cursor:pointer;
+    transition:.15s;
+    text-align:left;
+    line-height:1.3;
+  }
+  .opt-btn b{display:block; font-size:13.5px;}
+  .opt-btn small{display:block; color:var(--text-dim); font-weight:400; font-size:11px; margin-top:2px;}
+  .opt-btn:hover{
+    background:rgba(200,255,77,.12);
+    border-color:var(--accent);
+    transform:translateY(-1px);
+  }
+  .opt-btn:active{transform:translateY(0);}
+  .opt-btn.full{width:100%;}
+
+  /* Multi-select */
+  .opt-btn.selected{
+    background:rgba(200,255,77,.18);
+    border-color:var(--accent);
+    box-shadow:inset 0 0 0 1px var(--accent);
+  }
+  .multi-confirm{
+    padding-left:36px;
+    margin-top:2px;
+  }
+  .confirm-btn{
+    background:linear-gradient(135deg, var(--accent), var(--accent-dark));
+    color:#0b1f17;
+    border:none;
+    padding:9px 16px;
+    border-radius:12px;
+    font-weight:700;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .confirm-btn:hover{filter:brightness(1.05);}
+
+  /* Product cards */
+  .product-card{
+    background:var(--panel-2);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:16px;
+    padding:14px;
+    margin-left:36px;
+    display:flex;
+    gap:12px;
+  }
+  .product-thumb{
+    width:54px;height:54px;border-radius:12px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-size:24px;
+    background:linear-gradient(145deg, rgba(200,255,77,.18), rgba(200,255,77,.05));
+    border:1px solid rgba(200,255,77,.25);
+  }
+  .product-info{flex:1; min-width:0;}
+  .product-title{font-weight:700; font-size:14px; margin:0 0 2px;}
+  .product-tag{
+    display:inline-block;
+    font-size:10px;
+    color:var(--accent);
+    background:rgba(200,255,77,.1);
+    border:1px solid rgba(200,255,77,.25);
+    padding:1px 7px;
+    border-radius:8px;
+    margin-bottom:5px;
+  }
+  .product-desc{font-size:12.5px; color:var(--text-dim); margin:0 0 6px; line-height:1.4;}
+  .product-meta{display:flex; justify-content:space-between; align-items:center; font-size:12.5px;}
+  .product-price{font-weight:700; color:var(--accent);}
+  .match-score{
+    font-size:10.5px; color:var(--text-dim);
+  }
+  .match-score b{color:var(--accent);}
+
+  .section-label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--text-dim);
+    margin:6px 0 0 36px;
+  }
+
+  /* Input bar */
+  .inputbar{
+    display:flex;
+    gap:8px;
+    padding:12px 14px 16px;
+    border-top:1px solid rgba(255,255,255,.06);
+    background:rgba(0,0,0,.12);
+  }
+  .inputbar input{
+    flex:1;
+    background:var(--panel-2);
+    border:1px solid rgba(255,255,255,.1);
+    color:var(--text);
+    padding:11px 14px;
+    border-radius:14px;
+    font-size:14px;
+    outline:none;
+  }
+  .inputbar input:focus{border-color:var(--accent);}
+  .inputbar input::placeholder{color:#6f8a73;}
+  .send-btn{
+    width:44px;height:44px;border-radius:14px;flex:none;
+    background:linear-gradient(135deg, var(--accent), var(--accent-dark));
+    border:none;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;
+    color:#0b1f17;
+    transition:.15s;
+  }
+  .send-btn:hover{filter:brightness(1.06);}
+  .send-btn:disabled{opacity:.4; cursor:not-allowed;}
+
+  @media (max-width:520px){
+    body{padding:0;}
+    .app{height:100vh; max-width:100%; border-radius:0;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="logo">🏏</div>
+    <div class="header-text">
+      <h1>CrickFit Advisor</h1>
+      <p><span class="status-dot"></span>Bat & Gear Matching Engine</p>
+    </div>
+    <button class="restart-btn" id="restartBtn">↻ Restart</button>
+  </div>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <div class="chat" id="chat"></div>
+
+  <div class="inputbar">
+    <input type="text" id="textInput" placeholder="Type your answer or ask a question…" autocomplete="off">
+    <button class="send-btn" id="sendBtn" aria-label="Send">➤</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   CrickFit Advisor — Advanced Cricket Bat & Gear Chatbot
+   Single-file, dependency-free, weighted recommendation engine
+   ========================================================= */
+
+const chatEl = document.getElementById('chat');
+const progressBar = document.getElementById('progressBar');
+const textInput = document.getElementById('textInput');
+const sendBtn = document.getElementById('sendBtn');
+const restartBtn = document.getElementById('restartBtn');
+
+// ---------- State ----------
+let state = {};
+function resetState(){
+  state = {
+    step: 0,
+    answers: {},     // raw answers per question id
+    profile: {},      // derived weighted profile
+    history: []
+  };
+}
+resetState();
+
+// ---------- Utility: chat rendering ----------
+function scrollDown(){
+  requestAnimationFrame(()=> chatEl.scrollTop = chatEl.scrollHeight + 200);
+}
+
+function addUserBubble(text){
+  const row = document.createElement('div');
+  row.className = 'row user';
+  row.innerHTML = `<div class="bubble user">${escapeHtml(text)}</div>`;
+  chatEl.appendChild(row);
+  scrollDown();
+}
+
+function addBotBubble(text, opts={}){
+  return new Promise(resolve=>{
+    const row = document.createElement('div');
+    row.className = 'row bot';
+    row.innerHTML = `<div class="avatar">🏏</div><div class="typing"><span></span><span></span><span></span></div>`;
+    chatEl.appendChild(row);
+    scrollDown();
+    const delay = opts.fast ? 280 : 550 + Math.random()*350;
+    setTimeout(()=>{
+      row.innerHTML = `<div class="avatar">🏏</div><div class="bubble bot">${text}</div>`;
+      scrollDown();
+      resolve();
+    }, delay);
+  });
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+// ---------- Single-select options ----------
+function renderOptions(options, onPick){
+  const wrap = document.createElement('div');
+  wrap.className = 'options';
+  options.forEach(opt=>{
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<b>${opt.icon ? opt.icon+' ' : ''}${opt.label}</b>${opt.sub ? `<small>${opt.sub}</small>` : ''}`;
+    btn.onclick = ()=>{
+      [...wrap.querySelectorAll('.opt-btn')].forEach(b=>b.disabled=true);
+      wrap.style.opacity = '.55';
+      addUserBubble(opt.label);
+      onPick(opt);
+    };
+    wrap.appendChild(btn);
+  });
+  chatEl.appendChild(wrap);
+  scrollDown();
+}
+
+// ---------- Multi-select options ----------
+function renderMultiOptions(options, onConfirm){
+  const wrap = document.createElement('div');
+  wrap.className = 'options';
+  const selected = new Set();
+  options.forEach(opt=>{
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<b>${opt.icon ? opt.icon+' ' : ''}${opt.label}</b>${opt.sub ? `<small>${opt.sub}</small>` : ''}`;
+    btn.onclick = ()=>{
+      if(selected.has(opt.value)){ selected.delete(opt.value); btn.classList.remove('selected'); }
+      else { selected.add(opt.value); btn.classList.add('selected'); }
+    };
+    wrap.appendChild(btn);
+  });
+  chatEl.appendChild(wrap);
+
+  const confirmWrap = document.createElement('div');
+  confirmWrap.className = 'multi-confirm';
+  const confirmBtn = document.createElement('button');
+  confirmBtn.className = 'confirm-btn';
+  confirmBtn.textContent = 'Confirm selection ✓';
+  confirmBtn.onclick = ()=>{
+    const picked = options.filter(o=>selected.has(o.value));
+    [...wrap.querySelectorAll('.opt-btn')].forEach(b=>b.disabled=true);
+    confirmBtn.disabled = true;
+    wrap.style.opacity = '.55';
+    confirmWrap.style.opacity = '.55';
+    addUserBubble(picked.length ? picked.map(p=>p.label).join(', ') : 'None of these');
+    onConfirm(picked);
+  };
+  confirmWrap.appendChild(confirmBtn);
+  chatEl.appendChild(confirmWrap);
+  scrollDown();
+}
+
+function setProgress(pct){
+  progressBar.style.width = Math.min(100, Math.max(0,pct)) + '%';
+}
+
+// =========================================================
+// QUESTION FLOW
+// =========================================================
+const TOTAL_STEPS = 7;
+
+const questions = [
+  {
+    id:'role',
+    text:"Let's build your perfect kit 🏏 First up — what's your role on the field?",
+    options:[
+      {label:'Top/Middle Order Batter', icon:'🏏', value:'batter', sub:'Power & timing focus'},
+      {label:'All-Rounder', icon:'⚡', value:'allrounder', sub:'Balance of bat & ball'},
+      {label:'Bowler (lower order bat)', icon:'🎳', value:'bowler', sub:'Lightweight, defensive bat'},
+      {label:'Wicketkeeper', icon:'🧤', value:'keeper', sub:'Bat + keeping gear'},
+    ]
+  },
+  {
+    id:'format',
+    text:"Got it 👍 What format do you play most?",
+    options:[
+      {label:'Hard Ball / Leather Cricket', icon:'🔴', value:'leather', sub:'Club, school, league'},
+      {label:'Tennis Ball Cricket', icon:'🟢', value:'tennis', sub:'Light, low-bounce friendly'},
+      {label:'Tape Ball Cricket', icon:'⚫', value:'tape', sub:'Fast, low swing'},
+      {label:'Mixed / Not sure', icon:'🔁', value:'mixed', sub:'I play a bit of everything'},
+    ]
+  },
+  {
+    id:'level',
+    text:"Nice. How would you rate your playing level right now?",
+    options:[
+      {label:'Beginner', icon:'🌱', value:'beginner', sub:'New to the game or casual'},
+      {label:'Intermediate / Club', icon:'📈', value:'intermediate', sub:'Regular club or school matches'},
+      {label:'Advanced / Competitive', icon:'🏆', value:'advanced', sub:'District, state or higher'},
+      {label:'Professional', icon:'⭐', value:'pro', sub:'Elite / first-class level'},
+    ]
+  },
+  {
+    id:'style',
+    text:"What best describes your batting style?",
+    options:[
+      {label:'Power Hitter', icon:'💥', value:'power', sub:'Big bottom edge, six-hitter'},
+      {label:'Classic Timer', icon:'🎯', value:'timing', sub:'Full face, elegant strokeplay'},
+      {label:'Defensive / Anchor', icon:'🛡️', value:'defensive', sub:'Solid technique, light pickup'},
+      {label:'All-round Hybrid', icon:'🔄', value:'hybrid', sub:'A bit of everything'},
+    ]
+  },
+  {
+    id:'weight',
+    text:"Bat weight is personal — what pickup feels best in your hands?",
+    options:[
+      {label:'Light Pickup (2lb 7oz–2lb 8oz)', icon:'🪶', value:'light', sub:'Fast hands, quick rotation'},
+      {label:'Medium Pickup (2lb 8oz–2lb 9oz)', icon:'⚖️', value:'medium', sub:'Balanced all-rounder feel'},
+      {label:'Heavy Pickup (2lb 10oz+)', icon:'🏋️', value:'heavy', sub:'Maximum power, big edges'},
+      {label:'Not sure — recommend for me', icon:'🤖', value:'auto', sub:"I'll trust your judgement"},
+    ]
+  },
+  {
+    id:'budget',
+    text:"What's your budget range for the bat? (local currency, approx.)",
+    options:[
+      {label:'Budget — under ₹6,000 / $70', icon:'💰', value:'budget', sub:'Kashmir willow, great value'},
+      {label:'Mid-range — ₹6,000–15,000 / $70–180', icon:'💳', value:'mid', sub:'Grade 2-3 English willow'},
+      {label:'Premium — ₹15,000–30,000 / $180–360', icon:'💎', value:'premium', sub:'Grade 1 English willow'},
+      {label:'Pro-grade — ₹30,000+ / $360+', icon:'👑', value:'pro', sub:'Hand-picked, player-grade'},
+    ]
+  },
+  {
+    id:'extras',
+    text:"Almost done! Which accessories do you need alongside the bat? (select all that apply)",
+    multi:true,
+    options:[
+      {label:'Batting Gloves', icon:'🧤', value:'gloves'},
+      {label:'Leg Guards / Pads', icon:'🛡️', value:'pads'},
+      {label:'Cricket Helmet', icon:'⛑️', value:'helmet'},
+      {label:'Kit Bag', icon:'🎒', value:'bag'},
+      {label:'Bat Grip & Toe Guard', icon:'🔧', value:'grip'},
+      {label:'Just the bat for now', icon:'🚫', value:'none'},
+    ]
+  },
+];
+
+// =========================================================
+// PRODUCT CATALOGUE
+// =========================================================
+const bats = [
+  {
+    id:'kw-power-pro', name:'Kashmir Storm KW Power Pro', icon:'🏏',
+    tag:'Kashmir Willow', price:'₹4,500 / $54',
+    tags:['budget','power','heavy','beginner','tennis','tape'],
+    desc:'Durable Kashmir willow with a thick bottom edge — built for big hitting on a budget. Great tennis/tape ball performer.'
+  },
+  {
+    id:'ew-grade3-allrounder', name:'WillowCraft Grade 3 All-Rounder', icon:'🏏',
+    tag:'English Willow · Grade 3', price:'₹8,900 / $107',
+    tags:['mid','hybrid','medium','intermediate','leather','allrounder'],
+    desc:'Balanced English willow blade with mid-spine profile. Versatile pickup that suits attacking and defensive players alike.'
+  },
+  {
+    id:'ew-grade2-timer', name:'Aristocrat Grade 2 Timing Edition', icon:'🏏',
+    tag:'English Willow · Grade 2', price:'₹13,500 / $162',
+    tags:['mid','premium','timing','light','intermediate','advanced','leather'],
+    desc:'Full face profile with a low, even spine for classic timers who rely on placement over brute force.'
+  },
+  {
+    id:'ew-grade1-power', name:'Apex Grade 1 Big Blade', icon:'🏏',
+    tag:'English Willow · Grade 1', price:'₹22,000 / $264',
+    tags:['premium','power','heavy','advanced','pro','leather'],
+    desc:'Concave profile, massive edges and a thick spine for explosive six-hitting at the highest levels of club cricket.'
+  },
+  {
+    id:'ew-pro-keeper', name:'Vantage Pro Keeper\'s Special', icon:'🏏',
+    tag:'English Willow · Grade 1+', price:'₹19,500 / $234',
+    tags:['premium','pro','light','medium','keeper','advanced','leather'],
+    desc:'Lightweight pickup engineered for quick bat-speed — ideal for keeper-batters who need fast hands at the crease.'
+  },
+  {
+    id:'ew-pro-elite', name:'Elite Player-Grade Match Bat', icon:'🏏',
+    tag:'English Willow · Player Grade', price:'₹34,000 / $410',
+    tags:['pro','power','timing','heavy','medium','pro','advanced','leather'],
+    desc:'Hand-selected, player-grade willow used by competitive and professional batters. Premium finish and unmatched pickup.'
+  },
+  {
+    id:'kw-defensive', name:'Kashmir Steady Defender', icon:'🏏',
+    tag:'Kashmir Willow', price:'₹3,800 / $46',
+    tags:['budget','defensive','light','beginner','tennis','tape','bowler'],
+    desc:'Lightweight, low bounce-friendly bat with a forgiving sweet spot — perfect first bat or lower-order option.'
+  },
+  {
+    id:'tape-special', name:'TapeMaster Light Striker', icon:'🏏',
+    tag:'Poplar Willow', price:'₹2,200 / $26',
+    tags:['budget','tape','power','light','beginner','intermediate'],
+    desc:'Purpose-built for tape-ball cricket: thin, fast-swinging blade tuned for quick reflex hitting.'
+  },
+];
+
+const accessories = {
+  gloves: [
+    {name:'ProGrip Match Batting Gloves', icon:'🧤', price:'₹2,200 / $26', desc:'Pittards leather palm with multi-density foam for top-order protection and feel.'},
+    {name:'FlexFit Club Gloves', icon:'🧤', price:'₹950 / $11', desc:'Breathable mesh back, great value for club and tennis-ball cricket.'},
+  ],
+  pads: [
+    {name:'ShieldTech Leg Guards Pro', icon:'🛡️', price:'₹3,400 / $41', desc:'Lightweight bolster cane construction, ideal for leather ball at competitive level.'},
+    {name:'EverGuard Club Pads', icon:'🛡️', price:'₹1,600 / $19', desc:'Durable foam-core pads with adjustable straps — solid all-format protection.'},
+  ],
+  helmet: [
+    {name:'AeroShell Titanium Helmet', icon:'⛑️', price:'₹5,500 / $66', desc:'Titanium grille with adjustable peak — meets current safety standards for leather ball.'},
+    {name:'CoreFit Steel Helmet', icon:'⛑️', price:'₹2,800 / $34', desc:'Reliable steel-grille protection at a budget-friendly price.'},
+  ],
+  bag: [
+    {name:'TourPro Wheelie Kit Bag', icon:'🎒', price:'₹4,200 / $50', desc:'Large multi-compartment bag with bat sleeve, wheels and shoe pocket for full kits.'},
+    {name:'ClubLite Duffel Kit Bag', icon:'🎒', price:'₹1,800 / $22', desc:'Compact, lightweight option for bat, gloves, pads and personal gear.'},
+  ],
+  grip: [
+    {name:'TackTape Pro Grip Set', icon:'🔧', price:'₹350 / $4', desc:'Shock-absorbing octopus grip for better feel and reduced vibration.'},
+  ],
+};
+
+// Willow / weight notes used inside the result summary
+function pickupRange(weightAns){
+  if(weightAns === 'light') return '2lb 7oz – 2lb 8oz (1100–1130g)';
+  if(weightAns === 'heavy') return '2lb 10oz – 2lb 12oz (1190–1250g)';
+  if(weightAns === 'medium') return '2lb 8oz – 2lb 9oz (1130–1160g)';
+  return '2lb 8oz – 2lb 9oz (1130–1160g) — balanced default';
+}
+
+// =========================================================
+// SCORING ENGINE
+// =========================================================
+function scoreBat(bat, a){
+  let score = 0;
+  const tagSet = new Set(bat.tags);
+
+  // Budget — heavily weighted, near-exact match required
+  if(tagSet.has(a.budget)) score += 30;
+
+  // Format
+  if(a.format !== 'mixed' && tagSet.has(a.format)) score += 18;
+  if(a.format === 'mixed') score += 6;
+
+  // Style
+  if(tagSet.has(a.style)) score += 16;
+
+  // Weight pickup
+  const w = a.weight === 'auto' ? null : a.weight;
+  if(w && tagSet.has(w)) score += 14;
+  if(a.weight === 'auto') score += 6;
+
+  // Level
+  if(tagSet.has(a.level)) score += 12;
+
+  // Role
+  if(tagSet.has(a.role)) score += 10;
+  if(a.role === 'bowler' && (tagSet.has('defensive') || tagSet.has('light'))) score += 6;
+  if(a.role === 'keeper' && tagSet.has('light')) score += 4;
+
+  return score;
+}
+
+function getTopBats(a, n=2){
+  const ranked = bats.map(b=>({bat:b, score:scoreBat(b,a)})).sort((x,y)=>y.score-x.score);
+  const maxScore = Math.max(...ranked.map(r=>r.score), 1);
+  return ranked.slice(0,n).map(r=>({...r, pct: Math.round((r.score/Math.max(maxScore, 70))*100)}));
+}
+
+// =========================================================
+// RENDER RESULTS
+// =========================================================
+async function renderProductCard(item, matchPct){
+  const row = document.createElement('div');
+  row.className = 'row bot';
+  const matchHtml = matchPct != null
+    ? `<div class="match-score">Match: <b>${Math.min(99,matchPct)}%</b></div>`
+    : '';
+  row.innerHTML = `
+    <div class="avatar">🏏</div>
+    <div class="product-card">
+      <div class="product-thumb">${item.icon}</div>
+      <div class="product-info">
+        <div class="product-title">${item.name}</div>
+        ${item.tag ? `<span class="product-tag">${item.tag}</span>` : ''}
+        <p class="product-desc">${item.desc}</p>
+        <div class="product-meta">
+          <span class="product-price">${item.price}</span>
+          ${matchHtml}
+        </div>
+      </div>
+    </div>`;
+  chatEl.appendChild(row);
+  scrollDown();
+  await wait(180);
+}
+
+function addSectionLabel(text){
+  const el = document.createElement('div');
+  el.className = 'section-label';
+  el.textContent = text;
+  chatEl.appendChild(el);
+  scrollDown();
+}
+
+function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+async function showResults(){
+  const a = state.answers;
+  setProgress(100);
+
+  await addBotBubble("Crunching the numbers on willow grade, pickup weight and your playing style… 🧮", {fast:true});
+  await wait(300);
+
+  const top = getTopBats(a, 2);
+
+  await addBotBubble(`Here's your personalised match! Based on a <b>${labelFor('role',a.role)}</b> playing <b>${labelFor('format',a.format)}</b> at <b>${labelFor('level',a.level)}</b> level, with a preferred pickup around <b>${pickupRange(a.weight)}</b> — these bats fit you best:`);
+
+  addSectionLabel('Recommended Bats');
+  for(const r of top){
+    await renderProductCard(r.bat, r.pct);
+  }
+
+  // Accessories
+  const wanted = (a.extras || []).filter(v=>v !== 'none');
+  if(wanted.length){
+    await addBotBubble("And here's the gear to complete your kit:");
+    addSectionLabel('Recommended Accessories');
+    for(const key of wanted){
+      const list = accessories[key];
+      if(!list) continue;
+      const pick = list[0];
+      await renderProductCard(pick, null);
+    }
+  } else {
+    await addBotBubble("No worries — just the bat for now. You can always come back for pads, gloves or a kit bag later!");
+  }
+
+  await wait(200);
+  await addBotBubble("Want me to refine this? You can tell me things like <i>'show cheaper options'</i>, <i>'I want a lighter bat'</i>, or <i>'show English willow only'</i> — or hit Restart to start a fresh quiz. 🏏");
+
+  state.resultsShown = true;
+  state.lastTop = top;
+}
+
+function labelFor(qid, value){
+  const q = questions.find(q=>q.id===qid);
+  if(!q) return value;
+  const opt = q.options.find(o=>o.value===value);
+  return opt ? opt.label : value;
+}
+
+// =========================================================
+// CONVERSATION DRIVER
+// =========================================================
+async function askQuestion(idx){
+  if(idx >= questions.length){
+    await showResults();
+    return;
+  }
+  const q = questions[idx];
+  setProgress((idx/TOTAL_STEPS)*100);
+  await addBotBubble(q.text);
+
+  if(q.multi){
+    renderMultiOptions(q.options, (picked)=>{
+      state.answers[q.id] = picked.map(p=>p.value);
+      state.step = idx+1;
+      setTimeout(()=>askQuestion(idx+1), 250);
+    });
+  } else {
+    renderOptions(q.options, (opt)=>{
+      state.answers[q.id] = opt.value;
+      state.step = idx+1;
+      setTimeout(()=>askQuestion(idx+1), 250);
+    });
+  }
+}
+
+async function startConversation(){
+  chatEl.innerHTML = '';
+  setProgress(0);
+  await addBotBubble("Hey there! 👋 I'm your <b>CrickFit Advisor</b>. I'll ask a few quick questions about how you play, then match you with the best cricket bat and gear for your game.");
+  await wait(200);
+  await askQuestion(0);
+}
+
+// =========================================================
+// FREE-TEXT INPUT (works during quiz as quick-pick, and for
+// post-result refinement queries)
+// =========================================================
+function handleFreeText(raw){
+  const text = raw.trim();
+  if(!text) return;
+  addUserBubble(text);
+  textInput.value = '';
+
+  const lower = text.toLowerCase();
+
+  // If quiz still active, try to match an option by keyword
+  if(!state.resultsShown && state.step < questions.length){
+    const q = questions[state.step];
+    const match = q.options.find(o => lower.includes(o.value) || lower.includes(o.label.toLowerCase().split(' ')[0]));
+    if(match && !q.multi){
+      addBotBubble(`Got it — I'll take that as <b>${match.label}</b>.`, {fast:true}).then(()=>{
+        state.answers[q.id] = match.value;
+        state.step = state.step+1;
+        setTimeout(()=>askQuestion(state.step), 200);
+      });
+      return;
+    }
+    addBotBubble("I didn't quite catch that — could you tap one of the options above? 👆", {fast:true});
+    return;
+  }
+
+  // Post-results refinement
+  if(state.resultsShown){
+    refineResults(lower);
+    return;
+  }
+
+  addBotBubble("Let's get started — tap Restart to begin the quiz! 🏏", {fast:true});
+}
+
+async function refineResults(lower){
+  const a = {...state.answers};
+  let changed = false;
+  let note = '';
+
+  if(/cheap|budget|less expensive|lower price/.test(lower)){
+    a.budget = 'budget'; changed = true; note = 'Switching to budget-friendly picks 💰';
+  } else if(/premium|expensive|best quality|grade ?1/.test(lower)){
+    a.budget = 'premium'; changed = true; note = 'Showing premium Grade 1 options 💎';
+  } else if(/light(er)? bat|lighter pickup/.test(lower)){
+    a.weight = 'light'; changed = true; note = 'Here are lighter pickup options 🪶';
+  } else if(/heav(y|ier) bat|more power/.test(lower)){
+    a.weight = 'heavy'; changed = true; note = 'Here are heavier, power-hitting options 🏋️';
+  } else if(/english willow/.test(lower)){
+    a._forceEnglish = true; changed = true; note = 'Filtering to English willow bats only 🇬🇧';
+  } else if(/kashmir willow|cheaper willow/.test(lower)){
+    a._forceKashmir = true; changed = true; note = 'Filtering to Kashmir willow bats only';
+  } else if(/glove/.test(lower)){
+    await addBotBubble("Here are our top batting glove picks:");
+    addSectionLabel('Batting Gloves');
+    for(const g of accessories.gloves) await renderProductCard(g, null);
+    return;
+  } else if(/pad|leg guard/.test(lower)){
+    await addBotBubble("Here are our top leg guard / pad picks:");
+    addSectionLabel('Leg Guards');
+    for(const p of accessories.pads) await renderProductCard(p, null);
+    return;
+  } else if(/helmet/.test(lower)){
+    await addBotBubble("Safety first 🛡️ Here are our recommended helmets:");
+    addSectionLabel('Helmets');
+    for(const h of accessories.helmet) await renderProductCard(h, null);
+    return;
+  } else if(/bag/.test(lower)){
+    await addBotBubble("Here are our top kit bag picks:");
+    addSectionLabel('Kit Bags');
+    for(const b of accessories.bag) await renderProductCard(b, null);
+    return;
+  }
+
+  if(!changed){
+    await addBotBubble("I can refine by price, weight, or willow type — try things like <i>'cheaper'</i>, <i>'lighter bat'</i>, <i>'English willow only'</i>, or ask about <i>'gloves'</i>, <i>'pads'</i>, <i>'helmet'</i> or <i>'bag'</i>.", {fast:true});
+    return;
+  }
+
+  await addBotBubble(note, {fast:true});
+  let pool = bats;
+  if(a._forceEnglish) pool = bats.filter(b=>b.tag.includes('English'));
+  if(a._forceKashmir) pool = bats.filter(b=>b.tag.includes('Kashmir'));
+
+  const ranked = pool.map(b=>({bat:b, score:scoreBat(b,a)})).sort((x,y)=>y.score-x.score).slice(0,2);
+  const maxScore = Math.max(...ranked.map(r=>r.score), 1);
+  addSectionLabel('Updated Matches');
+  for(const r of ranked){
+    await renderProductCard(r.bat, Math.round((r.score/Math.max(maxScore,70))*100));
+  }
+}
+
+// ---------- Input wiring ----------
+sendBtn.addEventListener('click', ()=>handleFreeText(textInput.value));
+textInput.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') handleFreeText(textInput.value);
+});
+
+restartBtn.addEventListener('click', ()=>{
+  resetState();
+  startConversation();
+});
+
+// ---------- Boot ----------
+startConversation();
+</script>
+</body>
+</html>
